@@ -22,10 +22,16 @@ const spreadsheet = Sheets!.Spreadsheets.get(id) as SheetsV4.Spreadsheet
 const specs = spreadsheet.sheets?.[0]?.filterViews?.[0]?.filterSpecs
 ```
 
-| Namespace | API |
-|---|---|
-| `SheetsV4` | Google Sheets API v4 |
-| `DriveV3` | Google Drive API v3 |
+Each API can also be imported on its own:
+
+```ts
+import type { FilterView } from '@jund-fauz/google-apps-script-types/sheets_v4'
+```
+
+| Namespace | Entrypoint | API |
+|---|---|---|
+| `SheetsV4` | `/sheets_v4` | Google Sheets API v4 |
+| `DriveV3` | `/drive_v3` | Google Drive API v3 |
 
 ## Scope
 
@@ -52,4 +58,4 @@ bun run typecheck
 bun run test
 ```
 
-To add an API, add its discovery URL to `APIS` in `scripts/update.ts` and export it in `src/index.ts`.
+To add an API, add its discovery URL to `APIS` in `scripts/update.ts` export it in `src/index.ts`, and add it to `exports` in `jsr.json`.

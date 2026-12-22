@@ -9,5 +9,8 @@
  *
  * @module
  */
+
+/** Schemas of the Google Drive API v3. */
 export type * as DriveV3 from './drive_v3.ts'
+/** Schemas of the Google Sheets API v4. */
 export type * as SheetsV4 from './sheets_v4.ts'

@@ -1,4 +1,6 @@
+import { readdirSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import manifest from '../jsr.json' with { type: 'json' }
 import { compare, generate, nextVersion } from '../scripts/generator.ts'
 import type { DiscoveryDoc, Schema } from '../scripts/generator.types.ts'
 
@@ -66,4 +68,10 @@ test('bumps by semantic versioning, and never to a MAJOR', () => {
   expect(nextVersion('0.1.2', 'minor')).toBe('0.2.0')
   expect(nextVersion('0.1.2', 'breaking')).toBe('0.2.0')
   expect(nextVersion('1.1.2', 'breaking')).toBe('1.1.2')
+})
+
+test('every generated file is an entrypoint with a module doc', () => {
+  const apis = readdirSync('src').filter(file => file !== 'index.ts')
+  expect(Object.values(manifest.exports).sort()).toEqual(['index.ts', ...apis].map(file => `./src/${file}`).sort())
+  expect(main({})).toContain(' * @module\n')
 })

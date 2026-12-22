@@ -1,5 +1,5 @@
 // Regenerates src/ from Google's discovery documents, and bumps the version when something changed.
-// To add an API: add it here, and export it in src/index.ts.
+// To add an API: add it here, export it in src/index.ts, and list it in the exports of jsr.json.
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { compare, generate, nextVersion } from './generator.ts'
 import type { Changes, DiscoveryDoc, Level } from './generator.types.ts'
