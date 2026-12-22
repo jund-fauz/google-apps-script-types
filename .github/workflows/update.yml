@@ -1,0 +1,87 @@
+name: Update types
+
+# Regenerates the types on the 1st and 15th. Every run commits last-checked.json, which also keeps
+# GitHub from disabling the schedule after 60 days without repository activity.
+# - Additions and comment changes: committed to main and published.
+# - Removed or changed types: opened as a pull request. Merging it publishes them.
+# Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+
+on:
+  schedule:
+    - cron: '17 3 1,15 * *'
+  workflow_dispatch:
+
+concurrency:
+  group: update-types
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # starts publish.yml
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Generate
+        id: generate
+        env:
+          NOTES_FILE: ${{ runner.temp }}/notes.md
+        run: bun run generate
+
+      - name: Commit the check
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add last-checked.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: check discovery documents"
+            git push origin HEAD:main
+          fi
+
+      # Before the checks: a removed type may break them, and the pull request is where to fix that
+      - name: Open a pull request for breaking changes
+        if: steps.generate.outputs.level == 'breaking'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.generate.outputs.version }}
+          NOTES_FILE: ${{ runner.temp }}/notes.md
+        run: |
+          git checkout -B update-types
+          git add src package.json jsr.json CHANGELOG.md
+          git commit -m "feat!: update types (v$VERSION)"
+          git push --force origin update-types
+          title="feat!: update types with breaking changes (v$VERSION)"
+          if [ -n "$(gh pr list --head update-types --state open --json number --jq '.[].number')" ]; then
+            gh pr edit update-types --title "$title" --body-file "$NOTES_FILE"
+          else
+            gh pr create --base main --head update-types --title "$title" --body-file "$NOTES_FILE"
+          fi
+
+      - name: Type check
+        run: bun run typecheck
+
+      - name: Test
+        run: bun run test
+
+      - name: Release additions
+        if: steps.generate.outputs.level == 'minor' || steps.generate.outputs.level == 'patch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.generate.outputs.version }}
+        run: |
+          git add src package.json jsr.json CHANGELOG.md
+          git commit -m "feat: update types (v$VERSION)"
+          git push origin HEAD:main
+          # A push made with GITHUB_TOKEN does not start other workflows, a dispatch does
+          gh workflow run publish.yml --ref main

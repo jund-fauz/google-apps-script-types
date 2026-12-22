@@ -1,0 +1,35 @@
+name: Publish to JSR
+
+# Runs when the version in jsr.json changes on main, or when update.yml starts it.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'jsr.json'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required by JSR for OIDC authentication and provenance
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bun run typecheck
+
+      - name: Test
+        run: bun run test
+
+      - name: Publish
+        run: npx jsr publish
