@@ -5,8 +5,25 @@ import { compare, generate, nextVersion } from './generator.ts'
 import type { Changes, DiscoveryDoc, Level } from './generator.types.ts'
 
 const APIS: Record<string, string> = {
+  admin_directory_v1: 'https://www.googleapis.com/discovery/v1/apis/admin/directory_v1/rest',
+  admin_reports_v1: 'https://www.googleapis.com/discovery/v1/apis/admin/reports_v1/rest',
+  bigquery_v2: 'https://www.googleapis.com/discovery/v1/apis/bigquery/v2/rest',
+  calendar_v3: 'https://www.googleapis.com/discovery/v1/apis/calendar/v3/rest',
+  classroom_v1: 'https://classroom.googleapis.com/$discovery/rest?version=v1',
+  docs_v1: 'https://docs.googleapis.com/$discovery/rest?version=v1',
+  drive_v2: 'https://www.googleapis.com/discovery/v1/apis/drive/v2/rest',
   drive_v3: 'https://www.googleapis.com/discovery/v1/apis/drive/v3/rest',
-  sheets_v4: 'https://sheets.googleapis.com/$discovery/rest?version=v4'
+  gmail_v1: 'https://gmail.googleapis.com/$discovery/rest?version=v1',
+  licensing_v1: 'https://licensing.googleapis.com/$discovery/rest?version=v1',
+  people_v1: 'https://people.googleapis.com/$discovery/rest?version=v1',
+  reseller_v1: 'https://reseller.googleapis.com/$discovery/rest?version=v1',
+  sheets_v4: 'https://sheets.googleapis.com/$discovery/rest?version=v4',
+  slides_v1: 'https://slides.googleapis.com/$discovery/rest?version=v1',
+  tagmanager_v2: 'https://tagmanager.googleapis.com/$discovery/rest?version=v2',
+  tasks_v1: 'https://tasks.googleapis.com/$discovery/rest?version=v1',
+  youtube_v3: 'https://youtube.googleapis.com/$discovery/rest?version=v3',
+  youtubeanalytics_v2: 'https://youtubeanalytics.googleapis.com/$discovery/rest?version=v2',
+  youtubepartner_v1: 'https://youtubepartner.googleapis.com/$discovery/rest?version=v1'
 }
 const LEVELS: Level[] = ['none', 'patch', 'minor', 'breaking']
 const LIST_LIMIT = 50

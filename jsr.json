@@ -1,11 +1,28 @@
 {
   "name": "@jund-fauz/google-apps-script-types",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "MPL-2.0",
   "exports": {
     ".": "./src/index.ts",
+    "./admin_directory_v1": "./src/admin_directory_v1.ts",
+    "./admin_reports_v1": "./src/admin_reports_v1.ts",
+    "./bigquery_v2": "./src/bigquery_v2.ts",
+    "./calendar_v3": "./src/calendar_v3.ts",
+    "./classroom_v1": "./src/classroom_v1.ts",
+    "./docs_v1": "./src/docs_v1.ts",
+    "./drive_v2": "./src/drive_v2.ts",
     "./drive_v3": "./src/drive_v3.ts",
-    "./sheets_v4": "./src/sheets_v4.ts"
+    "./gmail_v1": "./src/gmail_v1.ts",
+    "./licensing_v1": "./src/licensing_v1.ts",
+    "./people_v1": "./src/people_v1.ts",
+    "./reseller_v1": "./src/reseller_v1.ts",
+    "./sheets_v4": "./src/sheets_v4.ts",
+    "./slides_v1": "./src/slides_v1.ts",
+    "./tagmanager_v2": "./src/tagmanager_v2.ts",
+    "./tasks_v1": "./src/tasks_v1.ts",
+    "./youtube_v3": "./src/youtube_v3.ts",
+    "./youtubeanalytics_v2": "./src/youtubeanalytics_v2.ts",
+    "./youtubepartner_v1": "./src/youtubepartner_v1.ts"
   },
   "publish": {
     "include": ["src/**/*.ts", "README.md", "CHANGELOG.md", "LICENSE"]

@@ -2,7 +2,7 @@ import { readdirSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import manifest from '../jsr.json' with { type: 'json' }
 import { compare, generate, nextVersion } from '../scripts/generator.ts'
-import type { DiscoveryDoc, Schema } from '../scripts/generator.types.ts'
+import type { DiscoveryDoc, Method, Schema } from '../scripts/generator.types.ts'
 
 const doc = (properties: Record<string, Schema>, more: Record<string, Schema> = {}): DiscoveryDoc => ({
   name: 'test', version: 'v1', revision: '20260101', schemas: { Main: { type: 'object', properties }, ...more }
@@ -29,6 +29,45 @@ test('maps every kind of type', () => {
     'nested?: MainNested', '"odd-key"?: string'
   ]) expect(text).toContain(`\n  ${line}\n`)
   expect(text).toContain('export interface MainNested {\n')
+})
+
+test('methods are as Apps Script has them', () => {
+  const text = generate({
+    ...doc({ id: { type: 'string' } }, { Any: { type: 'any' } }),
+    parameters: { fields: { type: 'string' }, key: { type: 'string' } },
+    resources: {
+      files: {
+        methods: {
+          delete: { parameters: { id: { type: 'string', required: true } }, parameterOrder: ['id'] },
+          get: { parameters: { id: { type: 'string' } }, parameterOrder: ['id'], response: { $ref: 'Main' }, supportsMediaDownload: true },
+          insert: { parameters: { part: { type: 'string', repeated: true }, max: { type: 'integer' } }, parameterOrder: ['part'], request: { $ref: 'Main' }, response: { $ref: 'Main' }, supportsMediaUpload: true }
+        },
+        resources: { parts: { methods: { list: { parameters: { 'odd-key': { type: 'string', enum: ['B', 'A'], repeated: true } } } } } }
+      }
+    }
+  })
+  for (const line of [
+    'Files: FilesCollection', 'Parts: FilesPartsCollection',
+    'remove(id: string, optionalArgs?: FilesRemoveOptions): void',
+    'get(id: string, optionalArgs: FilesGetOptions & { alt: "media" }): string',
+    'get(id: string, optionalArgs?: FilesGetOptions): Main',
+    'insert(resource: Main, part: string | string[], mediaData?: any, optionalArgs?: FilesInsertOptions): Main',
+    'list(optionalArgs?: FilesPartsListOptions): void',
+    'max?: number', 'fields?: string', '"odd-key"?: "A" | "B" | ("A" | "B")[]'
+  ]) expect(text).toContain(`\n  ${line}\n`)
+  expect(text).toContain('export interface Service {\n')
+  expect(text).toContain('export type Any = any\n')
+  expect(text).not.toContain('key?:')
+})
+
+test('changes of methods are found', () => {
+  const service = (method: Method) => generate({ ...doc({}), resources: { files: { methods: { get: method } } } })
+  const id = { parameters: { id: { type: 'string' } }, parameterOrder: ['id'] }
+  expect(compare(service(id), service({ ...id, response: { $ref: 'Main' } })).level).toBe('breaking')
+  expect(compare(main({}), service(id)).added).toEqual(['FilesCollection', 'FilesCollection.get', 'Service', 'Service.Files'])
+  // a new option isn't a change of the method, once it has options
+  const more = (keys: string[]) => service({ parameters: Object.fromEntries(['id', ...keys].map(key => [key, { type: 'string' }])), parameterOrder: ['id'] })
+  expect(compare(more(['a']), more(['a', 'b'])).level).toBe('minor')
 })
 
 test('does not depend on the key order', () => {

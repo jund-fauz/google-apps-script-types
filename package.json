@@ -1,7 +1,7 @@
 {
   "name": "google-apps-script-types",
-  "version": "0.2.0",
-  "description": "Google API schema types for Apps Script advanced services, regenerated from Google's discovery documents twice a month",
+  "version": "0.3.0",
+  "description": "Google API types for Apps Script advanced services, regenerated from Google's discovery documents twice a month",
   "author": "Jundi",
   "license": "MPL-2.0",
   "private": true,

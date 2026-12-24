@@ -19,3 +19,12 @@ export const canEdit = (id: string): boolean | undefined =>
 
 // @ts-expect-error: columnIndex is a number
 export const wrong: SheetsV4.FilterSpec = { columnIndex: 'A' }
+
+export function editors(id: string): string[] {
+  const drive = Drive as unknown as DriveV3.Service
+  const { permissions = [] } = drive.Permissions.list(id, { fields: 'permissions(emailAddress,role)', pageSize: 100 })
+  return permissions.filter(permission => permission.role === 'writer').map(permission => permission.emailAddress ?? '')
+}
+
+// @ts-expect-error: pageSize is a number
+export const wrongOption: DriveV3.PermissionsListOptions = { pageSize: 'ten' }
