@@ -1,5 +1,7 @@
 # google-apps-script-types
 
+English | [Bahasa Indonesia](https://github.com/jund-fauz/google-apps-script-types/blob/main/README.id.md)
+
 [![JSR](https://jsr.io/badges/@jund-fauz/google-apps-script-types)](https://jsr.io/@jund-fauz/google-apps-script-types)
 ![Last checked](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fjund-fauz%2Fgoogle-apps-script-types%2Fmain%2Flast-checked.json&query=%24.date&label=last%20checked)
 
